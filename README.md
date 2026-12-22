@@ -2,7 +2,9 @@
 
 An original top-down action-adventure that runs in the browser. You are Tamsin, a lamplighter in a yellow raincoat, and the Great Lamp has gone out.
 
-Open `index.html` in a browser to play. There is nothing to install or build.
+**[Play it in your browser](https://thepiterof.github.io/saltwick/)**
+
+To run it from a download instead, open `index.html`. There is nothing to install or build.
 
 ## Controls
 
