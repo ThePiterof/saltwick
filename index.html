@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saltwick lamplighter game</title>
+<meta name="claude:search" content="Saltwick is a playable top-down action-adventure game in original pixel art. You guide Tamsin, a lamplighter in a yellow raincoat, along a dark coast: swing a lamp-pole, solve dungeon puzzles, find a fire lantern and a frost chime, relight eleven lamps and beat three bosses. Plays with keyboard, gamepad or touch and saves in the browser. Also known as a retro adventure RPG, dungeon crawler or classic top-down quest.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#17505c;--deep:#0f3a45;--ink:#fff6e2;--coat:#f8cb4a;--coral:#ea6450;--night:#1d2233;--paper:#f3e2bb;--brown:#4a2f2a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--sea);color:var(--ink);font:16px/1.4 "Pixelify Sans",ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+img{image-rendering:pixelated;display:inline-block;vertical-align:middle;width:calc(var(--w)*var(--k,2)*1px);height:calc(var(--h)*var(--k,2)*1px)}
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ background:repeating-linear-gradient(180deg,var(--sea) 0 44px,var(--deep) 44px 88px)}
+#room{padding:12px;display:grid;place-items:center;overflow:hidden}
+#frame{position:relative;background:var(--night);box-shadow:0 0 0 4px var(--night),0 0 0 8px var(--coat),0 0 0 11px #a86c1f}
+#hud{display:flex;flex-wrap:nowrap;align-items:center;gap:4px 12px;height:42px;padding:0 10px;background:var(--night);font-size:18px;overflow:hidden}
+.attitle #hud{display:none}.attitle #touch{display:none!important}
+#flames{display:flex;flex-wrap:wrap;gap:1px;--k:2;max-width:200px;row-gap:0}
+#glow{flex:none;width:calc(var(--n,8)*8px);height:12px;border:2px solid #6f87a3;background:#0e1220}
+#glowfill{height:100%;background:#8eeae6;transition:width .15s}
+#glow.low{animation:low .3s 2}@keyframes low{50%{border-color:var(--coral);transform:translateX(3px)}}
+#shells,#keys{display:flex;align-items:center;gap:5px;flex:none}
+#item{flex:none;width:36px;height:36px;display:grid;place-items:center;background:#35638f;border:2px solid var(--coat)}
+#lens,#tonic{display:flex;gap:2px;flex:none;--k:1.8}
+#place{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfdbe6;font-size:17px}
+#stage{position:relative;overflow:hidden}
+#view{display:block;width:100%;height:100%;image-rendering:pixelated}
+#toast{position:absolute;left:0;right:0;margin:auto;width:fit-content;top:10px;transform:translateY(-90px);background:var(--coat);color:var(--night);padding:5px 14px;transition:transform .25s;max-width:92%;text-align:center;font-weight:600;line-height:1.2}
+#toast.on{transform:none}
+#boss{position:absolute;left:12%;right:12%;bottom:8px;text-align:center;font-weight:600;text-shadow:0 2px 0 var(--night),2px 0 0 var(--night),-2px 0 0 var(--night),0 -2px 0 var(--night);pointer-events:none;line-height:1.2}
+#boss div{height:10px;border:2px solid var(--night);background:#3b1f2c;margin-top:2px}#bossfill{display:block;height:100%;background:var(--coral);transition:width .2s}
+#dialog{position:absolute;left:3%;right:3%;bottom:3%;min-height:36%;padding:10px 16px 14px;background:var(--paper);color:var(--brown);box-shadow:0 0 0 3px var(--brown);font-size:clamp(16px,calc(var(--s)*8.4px),24px);line-height:1.25;cursor:pointer}
+#who{font-weight:700;color:#a53c42}
+#text{position:relative;margin:2px 0 0}#line{visibility:hidden}#typed{position:absolute;inset:0}
+#more{position:absolute;right:14px;bottom:8px;width:12px;height:8px;background:#a53c42;clip-path:polygon(0 0,100% 0,50% 100%);animation:bob .7s steps(2) infinite}@keyframes bob{50%{transform:translateY(4px)}}
+#title,#dead{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4% 4% 5%;text-align:center}
+#title{align-items:flex-start;text-align:left}
+#title h1{margin:0;font-size:clamp(44px,calc(var(--s)*32px),104px);line-height:.9;font-weight:700;color:#fff6da;text-shadow:0 .06em 0 #553b78,0 .1em 0 var(--night)}
+#title .row{align-self:flex-end}
+#title p{margin:.5em 0 0;font-size:clamp(16px,calc(var(--s)*8px),24px);line-height:1.15;max-width:15em;color:#fff6da;text-shadow:0 2px 0 #3b2f5e,2px 0 0 #3b2f5e,-2px 0 0 #3b2f5e,0 -2px 0 #3b2f5e}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.big{min-height:46px;padding:4px 22px;border:0;background:var(--coat);color:var(--night);font-size:20px;font-weight:700;box-shadow:0 4px 0 #a86c1f,0 0 0 3px var(--night)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #a86c1f,0 0 0 3px var(--night)}.big.alt{background:#35638f;color:#fff;box-shadow:0 4px 0 #1d3b5a,0 0 0 3px var(--night)}
+#dead{background:#12151fd9;justify-content:center;gap:16px}#dead h2{margin:0;font-size:32px;line-height:1.1;color:var(--coat)}#dead p{margin:0}
+#foot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:center;font-size:16px}
+#foot span{white-space:nowrap}kbd{font:inherit;background:var(--night);padding:1px 7px;border-bottom:3px solid #0b0e18;margin-right:4px}
+#foot button{min-height:44px;padding:4px 14px;border:0;background:var(--night);border-bottom:3px solid #0b0e18}
+.touch #keyshelp{display:none}#keyshelp{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center}
+#touch{display:none;touch-action:none}
+.touch #touch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 6px 8px}
+#stick{width:142px;height:142px;border-radius:50%;background:#0f3a45;border:4px solid var(--night);display:grid;place-items:center;touch-action:none;flex:none}
+#nub{width:64px;height:64px;border-radius:50%;background:var(--coat);border:4px solid var(--night);pointer-events:none}
+#pads{display:grid;grid-template-columns:repeat(2,74px);gap:10px}
+#pads button{width:74px;height:66px;border:4px solid var(--night);border-radius:22px;background:#35638f;font-size:16px;font-weight:600;padding:0;touch-action:none}#pads .a{background:var(--coral)}.off{opacity:.35}
+.touch #app{gap:6px}
+.panel{position:fixed;inset:0;background:#0b1a22cc;display:grid;place-items:center;padding:14px;z-index:5;overflow:auto}
+.card{width:min(680px,100%);background:var(--paper);color:var(--brown);padding:18px 20px 20px;box-shadow:0 0 0 4px var(--brown),0 0 0 8px var(--coat);font-size:18px}
+.card h2{margin:0 0 6px;font-size:32px;line-height:1.05;color:#a53c42}.card p{margin:0 0 12px;max-width:62ch}
+#mapc{display:block;width:100%;height:auto;border:3px solid var(--brown);margin-bottom:10px}
+.card dl{margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.card dt{font-size:16px}.card dd{margin:0;font-size:28px;font-weight:700;line-height:1.1;color:#a53c42}
+.how{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-bottom:16px}.how b{font-weight:700;color:#a53c42}
+#shopart{float:right;--k:5;margin:0 0 6px 10px}
+#wares{display:grid;gap:8px;margin-bottom:14px;clear:both}
+#wares button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:60px;padding:8px 12px;border:3px solid var(--brown);background:#fff3d2}
+#wares button:hover:not(:disabled){background:#ffe39a}#wares button:disabled{opacity:.55;cursor:default}#wares button:focus-visible{outline-color:#a53c42}
+#wares b{display:block}#wares i{font-style:normal;font-weight:700;white-space:nowrap}#purse{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+@media(max-width:560px){#hud{gap:4px 8px;padding:0 6px;font-size:17px}#place{display:none}.card{padding:14px}#flames{--k:1.7;max-width:140px}}
+@media(max-height:520px) and (orientation:landscape){#app.touch{display:block;padding:0;position:relative}.touch #room{height:100%;padding:0}.touch #hud{height:34px}.touch #foot{position:absolute;right:4px;top:38px;flex-direction:column}.touch #foot .row{flex-direction:column;gap:6px}.touch #foot button{opacity:.9;padding:2px 8px;min-height:40px}.touch #foot{right:max(4px,env(safe-area-inset-right));top:6px}.touch #touch{position:absolute;inset:auto 0 0;pointer-events:none;padding:0 max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));opacity:.82}.touch #touch>*{pointer-events:auto}#pads{grid-template-columns:repeat(2,60px)}#pads button{width:60px;height:56px}#stick{width:124px;height:124px}}
+@media(max-width:760px) and (min-width:561px),(max-height:640px){#keyshelp .opt{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" class="attitle">
+  <div id="room">
+    <div id="frame">
+      <div id="hud">
+        <div id="flames" role="img" aria-label="Flames"></div>
+        <div id="item" hidden></div>
+        <div id="glow" hidden><div id="glowfill"></div></div>
+        <div id="shells"></div><div id="keys" hidden></div><div id="lens"></div><div id="tonic"></div>
+        <div id="place"></div>
+      </div>
+      <div id="stage">
+        <canvas id="view" width="320" height="176" role="img" aria-label="Game view"></canvas>
+        <div id="boss" hidden><span id="bossname"></span><div><i id="bossfill"></i></div></div>
+        <div id="toast" role="status"></div>
+        <div id="dialog" hidden><div id="who"></div><p id="text"><span id="line" aria-live="polite"></span><span id="typed" aria-hidden="true"></span></p><i id="more"></i></div>
+        <div id="title">
+          <div><h1>Saltwick</h1><p>The Great Lamp is out, and the dark came in with the tide.</p></div>
+          <div class="row"><button class="big" id="cont" hidden>Continue</button><button class="big" id="newg">Start</button></div>
+        </div>
+        <div id="dead" hidden><h2>Your light gutters out</h2><p>But a wick remembers.</p><div class="row"><button class="big" id="retry">Rekindle</button><button class="big alt" id="dquit">Title screen</button></div></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div id="touch">
+      <div id="stick" aria-label="Move"><div id="nub"></div></div>
+      <div id="pads"><button data-act="item" data-need="1">Item</button><button data-act="swap" data-need="2">Swap</button><button data-act="dash">Dash</button><button data-act="atk" class="a">Swing</button></div>
+    </div>
+    <div id="foot">
+      <div id="keyshelp"><span><kbd>Arrows</kbd>move</span><span><kbd>Space</kbd>swing, talk</span><span><kbd>X</kbd>item</span><span><kbd>Shift</kbd>dash</span><span class="opt"><kbd>Q</kbd>swap item</span></div>
+      <div class="row"><button id="bmap">Map</button><button id="bpause">Pause</button><button data-sound aria-pressed="true">Sound on</button></div>
+    </div>
+  </div>
+</main>
+
+<section class="panel" id="map" hidden role="dialog" aria-modal="true" aria-labelledby="mapname"><div class="card"><h2 id="mapname">Map</h2><p id="goal"></p><canvas id="mapc" width="640" height="264" role="img" aria-label="Map of the places you have visited"></canvas><p id="lamps"></p><button class="big" data-close>Back to the coast</button></div></section>
+<section class="panel" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="ph"><div class="card"><h2 id="ph">Paused</h2><p id="pgoal"></p>
+  <div class="how"><b>Swing</b><span>Space, J or Z. Also talks, reads and opens chests.</span><b>Flare</b><span>Hold swing until you glow, then let go.</span><b>Item</b><span>X or K. Q swaps between items.</span><b>Dash</b><span>Shift or C. Nothing can hit you mid-dash.</span><b>Map</b><span>M</span></div>
+  <div class="row"><button class="big" data-close>Keep going</button><button class="big alt" id="quit">Save and quit</button></div></div></section>
+<section class="panel" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="sh"><div class="card"><div id="shopart"></div><h2 id="sh">Mr. Gullet</h2><p id="gullet"></p><p id="purse"></p><div id="wares"></div><button class="big" data-close>Leave</button></div></section>
+<section class="panel" id="end" hidden role="dialog" aria-modal="true" aria-labelledby="eh"><div class="card"><h2 id="eh">Morning comes to Saltwick</h2><p>The Great Lamp turns once, twice, and the Gloam burns off the water like mist. Down in the harbour, somebody starts to cheer.</p><dl id="stats"></dl><button class="big" data-close>Walk home in the light</button></div></section>
+
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
